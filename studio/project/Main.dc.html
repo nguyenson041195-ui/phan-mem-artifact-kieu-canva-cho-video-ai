@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Studio video AI</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;background:#0C0D11}
+a{color:#2BD9C5}a:hover{color:#7FF0E3}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+.pill{border:1px solid #2E3340;background:#1A1D25;color:#C9CED8;border-radius:999px;padding:7px 12px;font-size:12.5px;min-height:34px}
+.pill:hover{border-color:#4A5163}
+.on{background:#C6F432;color:#151A05;border-color:#C6F432;font-weight:700}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:700;min-height:44px}
+.field{width:100%;box-sizing:border-box;background:#0C0D11;border:1px solid #2E3340;border-radius:10px;color:#F1F3F7;padding:9px 11px;font-size:14px}
+.lbl{font-size:11.5px;font-weight:700;color:#9AA1AE;text-transform:uppercase;letter-spacing:.06em}
+.panel{background:#14161C;border:1px solid #23262F;border-radius:14px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #0C0D11; color: #F1F3F7; font-family: 'Be Vietnam Pro', system-ui, sans-serif; display: flex; flex-direction: column; gap: 10px; padding: 10px; box-sizing: border-box">
+
+<!-- Thanh trên -->
+<div class="panel" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 10px 14px">
+  <div style="display: flex; align-items: center; gap: 10px">
+    <div style="width: 32px; height: 32px; border-radius: 9px; background: #C6F432; display: flex; align-items: center; justify-content: center">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#151A05" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"></rect><path d="M16 10l5-3v10l-5-3"></path></svg>
+    </div>
+    <div style="font-weight: 800; font-size: 16px">Studio video AI</div>
+  </div>
+  <input class="field" aria-label="Tên dự án" value="{{projectName}}" onChange="{{setName}}" style="max-width: 300px; padding: 7px 11px">
+  <div style="font-size: 12.5px; color: #151A05; background: #C6F432; border-radius: 999px; padding: 5px 11px; font-weight: 700">{{recipeName}}</div>
+  <div style="flex: 1 1 auto"></div>
+  <div style="font-size: 13px; color: #C9CED8">1080×1920 · 30 fps · <b style="color: #F1F3F7">{{totalLabel}}</b></div>
+  <sc-if value="{{tooShort}}" hint-placeholder-val="{{ false }}">
+    <div style="font-size: 12px; font-weight: 700; color: #1E1405; background: #FFB347; border-radius: 999px; padding: 5px 11px">Loạt phá án cần ≥ 60 giây</div>
+  </sc-if>
+  <button class="btn" onClick="{{openCapcut}}" style="background: #23262F; color: #F1F3F7">Gói CapCut</button>
+  <button class="btn" onClick="{{openCmd}}" style="background: #C6F432; color: #151A05">Xuất lệnh cho Claude</button>
+</div>
+
+<!-- Vùng giữa -->
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch">
+
+  <!-- Xưởng AI -->
+  <div class="panel" style="flex: 1 1 300px; max-width: 360px; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <div style="font-weight: 800; font-size: 15px">Xưởng AI</div>
+      <div style="font-size: 11px; color: #9AA1AE">Higgsfield · Canva · giọng AI</div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: #0C0D11; border-radius: 10px; padding: 4px" role="group" aria-label="Loại tạo">
+      <sc-for list="{{modes}}" as="m" hint-placeholder-count="4">
+        <button class="{{m.cls}}" onClick="{{m.pick}}" style="border-radius: 8px; padding: 7px 4px">{{m.label}}</button>
+      </sc-for>
+    </div>
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span class="lbl">Mô tả cần tạo</span>
+      <textarea class="field" rows="3" value="{{prompt}}" onChange="{{setPrompt}}" style="resize: vertical; line-height: 1.5"></textarea>
+    </label>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div class="lbl">Phong cách</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{styles}}" as="s" hint-placeholder-count="4">
+          <button class="{{s.cls}}" onClick="{{s.pick}}">{{s.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; gap: 6px; align-items: center">
+      <div class="lbl" style="flex: 1 1 auto">Đặt vào cảnh {{selNo}}</div>
+      <sc-for list="{{lens}}" as="l" hint-placeholder-count="3">
+        <button class="{{l.cls}}" onClick="{{l.pick}}">{{l.label}}</button>
+      </sc-for>
+    </div>
+    <button class="btn" onClick="{{queueGen}}" style="background: #C6F432; color: #151A05">Thêm vào hàng chờ tạo</button>
+
+    <div class="lbl" style="margin-top: 4px">Tư liệu dự án</div>
+    <div style="display: flex; flex-direction: column; gap: 6px; max-height: 140px; overflow-y: auto">
+      <sc-for list="{{assets}}" as="as" hint-placeholder-count="5">
+        <div style="display: flex; align-items: center; gap: 10px; background: #1A1D25; border-radius: 10px; padding: 8px 10px">
+          <div style="width: 30px; height: 30px; border-radius: 7px; background: {{as.color}}; flex: none"></div>
+          <div style="flex: 1 1 auto; min-width: 0">
+            <div style="font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{as.name}}</div>
+            <div style="font-size: 11px; color: #9AA1AE">{{as.meta}}</div>
+          </div>
+          <div style="font-size: 10.5px; font-weight: 700; color: {{as.stColor}}">{{as.status}}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div class="lbl" style="margin-top: 4px">Công thức từ skill</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <sc-for list="{{recipes}}" as="r" hint-placeholder-count="5">
+        <button class="{{r.cls}}" title="{{r.desc}}" onClick="{{r.pick}}">{{r.name}}</button>
+      </sc-for>
+    </div>
+    <div style="font-size: 11.5px; color: #9AA1AE">{{recipeDesc}}</div>
+  </div>
+
+  <!-- Khung bố cục -->
+  <div class="panel" style="flex: 999 1 420px; min-width: 0; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 12px; box-sizing: border-box">
+    <div style="align-self: stretch; display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+      <div class="lbl" style="flex: 1 1 auto">Bố cục · {{cur.name}}</div>
+      <button class="{{guideCls}}" aria-pressed="{{guidesOn}}" onClick="{{toggleGuides}}">Vùng an toàn</button>
+    </div>
+    <div style="width: 288px; height: 512px; position: relative; border-radius: 12px; overflow: hidden; background: {{cur.bg}}; box-shadow: 0 0 0 1px #2E3340; flex: none; transform: translate({{shakeX}}, 0)">
+      <div style="position: absolute; left: 0; right: 0; top: 0; height: 46%; background: rgba(0,0,0,.12)"></div>
+      <sc-if value="{{showTitle}}" hint-placeholder-val="{{ true }}">
+        <div style="position: absolute; left: 14px; right: 14px; top: 52px; text-align: center; transform: scale({{titleScale}})">
+          <div style="font-size: 15px; font-weight: 800; color: #FFFFFF; text-shadow: 0 2px 0 #1D1420">{{cur.a}}</div>
+          <div style="font-size: 30px; line-height: 1.05; font-weight: 800; color: #FFE14A; text-shadow: 0 3px 0 #1D1420, 0 0 2px #1D1420">{{cur.b}}</div>
+        </div>
+      </sc-if>
+      <div style="position: absolute; left: 50%; top: 150px; transform: translateX(-50%); width: 150px; height: 150px; border-radius: 26px; background: rgba(255,255,255,.14); border: 3px solid #1D1420; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #FFFFFF; text-align: center; padding: 10px; box-sizing: border-box">{{cur.actor}}</div>
+      <sc-if value="{{stampOn}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; left: 50%; top: 250px; transform: translateX(-50%) rotate(-8deg); border: 4px solid #C8302F; background: rgba(255,248,230,.92); color: #C8302F; font-weight: 800; font-size: 26px; padding: 4px 14px; border-radius: 8px; white-space: nowrap">{{stampText}}</div>
+      </sc-if>
+      <sc-if value="{{tapeOn}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; left: -40px; right: -40px; top: 230px; height: 46px; background: #F7C21B; border-top: 4px solid #1D1420; border-bottom: 4px solid #1D1420; transform: rotate(-28deg); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #1D1420; letter-spacing: .1em">HIỆN TRƯỜNG · HIỆN TRƯỜNG</div>
+      </sc-if>
+      <div style="position: absolute; left: 12px; right: 12px; top: 382px; text-align: center; font-size: 14px; font-weight: 800; line-height: 1.3; color: #FFFFFF; text-shadow: 0 2px 0 #1D1420, 0 0 3px #1D1420">{{capText}}</div>
+      <sc-if value="{{hostOn}}" hint-placeholder-val="{{ true }}">
+        <svg width="70" height="60" viewBox="0 0 70 60" style="position: absolute; left: 109px; bottom: 0" aria-hidden="true"><rect x="12" y="38" width="46" height="24" rx="8" fill="#B07A45" stroke="#1D1420" stroke-width="3"></rect><circle cx="35" cy="30" r="15" fill="#F2C29B" stroke="#1D1420" stroke-width="3"></circle><path d="M17 24a18 14 0 0 1 36 0z" fill="#F7C21B" stroke="#1D1420" stroke-width="3"></path><rect x="12" y="22" width="46" height="5" rx="2" fill="#F7C21B" stroke="#1D1420" stroke-width="2"></rect></svg>
+      </sc-if>
+      <div style="position: absolute; right: 8px; bottom: 8px; font-size: 9.5px; color: #FFFFFF; background: rgba(0,0,0,.5); border-radius: 5px; padding: 2px 6px">Giọng đọc AI</div>
+      <sc-if value="{{guidesOn}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; left: 16px; right: 16px; top: 48px; height: 56px; border: 1.5px dashed #C6F432; border-radius: 4px"></div>
+        <div style="position: absolute; left: 16px; right: 16px; top: 107px; height: 245px; border: 1.5px dashed #7FF0E3; border-radius: 4px"></div>
+        <div style="position: absolute; left: 16px; right: 16px; top: 372px; height: 44px; border: 1.5px dashed #FFB347; border-radius: 4px"></div>
+      </sc-if>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <button class="btn" onClick="{{stepBack}}" aria-label="Lùi 1 giây" style="background: #23262F; color: #F1F3F7; width: 44px; padding: 0">−1s</button>
+      <button class="btn" onClick="{{togglePlay}}" aria-label="{{playLabel}}" style="background: #F1F3F7; color: #0C0D11; width: 48px; height: 48px; border-radius: 999px; padding: 0; display: flex; align-items: center; justify-content: center">
+        <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#0C0D11" aria-hidden="true"><rect x="6" y="5" width="4" height="14"></rect><rect x="14" y="5" width="4" height="14"></rect></svg>
+        </sc-if>
+        <sc-if value="{{paused}}" hint-placeholder-val="{{ true }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#0C0D11" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>
+        </sc-if>
+      </button>
+      <button class="btn" onClick="{{stepFwd}}" aria-label="Tiến 1 giây" style="background: #23262F; color: #F1F3F7; width: 44px; padding: 0">+1s</button>
+      <div style="font-size: 14px; color: #C9CED8; font-variant-numeric: tabular-nums; min-width: 110px">{{timeLabel}}</div>
+    </div>
+  </div>
+
+  <!-- Thuộc tính / Hiệu ứng -->
+  <div class="panel" style="flex: 1 1 300px; max-width: 360px; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #0C0D11; border-radius: 10px; padding: 4px" role="tablist" aria-label="Bảng bên phải">
+      <sc-for list="{{rtabs}}" as="rt" hint-placeholder-count="2">
+        <button class="{{rt.cls}}" role="tab" aria-selected="{{rt.active}}" onClick="{{rt.pick}}" style="border-radius: 8px">{{rt.label}}</button>
+      </sc-for>
+    </div>
+    <div style="font-weight: 800; font-size: 15px">Cảnh {{selNo}}: {{sel.name}}</div>
+    <sc-if value="{{isProps}}" hint-placeholder-val="{{ true }}">
+      <label style="display: flex; flex-direction: column; gap: 6px">
+        <span class="lbl">Tiêu đề dòng nhỏ</span>
+        <input class="field" value="{{sel.a}}" onChange="{{setA}}">
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px">
+        <span class="lbl">Tiêu đề dòng lớn</span>
+        <input class="field" value="{{sel.b}}" onChange="{{setB}}">
+      </label>
+      <div class="lbl">Phụ đề từng câu</div>
+      <div style="display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto">
+        <sc-for list="{{selLines}}" as="ln" hint-placeholder-count="4">
+          <label style="display: flex; gap: 8px; align-items: center">
+            <span style="font-size: 11px; color: #9AA1AE; width: 40px; flex: none; font-variant-numeric: tabular-nums">{{ln.at}}</span>
+            <input class="field" value="{{ln.cap}}" onChange="{{ln.set}}" style="font-size: 13px; padding: 7px 9px">
+          </label>
+        </sc-for>
+      </div>
+      <div style="font-size: 12px; color: #9AA1AE; line-height: 1.5">Thời lượng chạy theo lời đọc AI. Sửa phụ đề xong, Claude đọc lại và dựng lại cả phim.</div>
+    </sc-if>
+    <sc-if value="{{isFx}}" hint-placeholder-val="{{ false }}">
+      <div class="lbl">Hiệu ứng của cảnh (từ skill phá án)</div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{fxList}}" as="f" hint-placeholder-count="5">
+          <button onClick="{{f.toggle}}" aria-pressed="{{f.active}}" style="text-align: left; background: #1A1D25; border: 2px solid {{f.ring}}; border-radius: 10px; padding: 9px 11px; color: #F1F3F7; display: flex; gap: 10px; align-items: center">
+            <span style="width: 18px; height: 18px; border-radius: 5px; border: 2px solid {{f.ring}}; background: {{f.box}}; flex: none"></span>
+            <span style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 13px; font-weight: 700">{{f.name}}</span>
+              <span style="font-size: 11px; color: #9AA1AE">{{f.desc}}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+</div>
+
+<!-- Dòng thời gian nhiều lớp -->
+<div class="panel" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+  <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+    <div class="lbl" style="flex: 1 1 auto">Dòng thời gian · {{layerCount}} lớp</div>
+    <div style="font-size: 12px; color: #9AA1AE">Bấm thước để tua · bấm đoạn để chọn cảnh</div>
+  </div>
+  <div style="overflow-x: auto">
+    <div style="min-width: 900px; display: flex; flex-direction: column; gap: 3px">
+      <div style="display: flex; height: 26px">
+        <div style="width: 150px; flex: none"></div>
+        <button onClick="{{seekRuler}}" aria-label="Thước thời gian" style="flex: 1 1 auto; position: relative; background: #0C0D11; border: 0; border-radius: 6px; padding: 0">
+          <sc-for list="{{ticks}}" as="tk" hint-placeholder-count="13">
+            <span style="position: absolute; left: {{tk.left}}; top: 0; bottom: 0; border-left: 1px solid #3A404D; font-size: 10px; color: #9AA1AE; padding-left: 3px; line-height: 26px; pointer-events: none">{{tk.label}}</span>
+          </sc-for>
+          <span style="position: absolute; left: {{playheadPct}}; top: 0; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 10px solid #FF5A5A; transform: translateX(-7px); pointer-events: none"></span>
+        </button>
+      </div>
+      <sc-for list="{{layers}}" as="ly" hint-placeholder-count="7">
+        <div style="display: flex; height: 30px">
+          <div style="width: 150px; flex: none; display: flex; align-items: center; gap: 7px; font-size: 12px; color: #C9CED8; padding-right: 8px; box-sizing: border-box">
+            <span style="width: 8px; height: 8px; border-radius: 2px; background: {{ly.color}}; flex: none"></span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ly.name}}</span>
+          </div>
+          <div style="flex: 1 1 auto; position: relative; background: #101218; border-radius: 6px">
+            <sc-for list="{{ly.clips}}" as="cp" hint-placeholder-count="4">
+              <button onClick="{{cp.pick}}" title="{{cp.label}}" style="position: absolute; left: {{cp.left}}; width: {{cp.width}}; top: 3px; bottom: 3px; background: {{cp.color}}; opacity: {{cp.op}}; border: 1.5px solid {{cp.ring}}; border-radius: 5px; color: #FFFFFF; font-size: 10.5px; font-weight: 600; text-align: left; padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0,0,0,.7)">{{cp.label}}</button>
+            </sc-for>
+            <sc-for list="{{ly.keys}}" as="ky" hint-placeholder-count="3">
+              <span title="{{ky.label}}" style="position: absolute; left: {{ky.left}}; top: 9px; width: 11px; height: 11px; background: {{ky.color}}; border: 1.5px solid #0C0D11; transform: translateX(-6px) rotate(45deg); pointer-events: none"></span>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+      <div style="display: flex; height: 0; position: relative">
+        <div style="width: 150px; flex: none"></div>
+        <div style="flex: 1 1 auto; position: relative">
+          <div style="position: absolute; left: {{playheadPct}}; bottom: 0; height: 240px; width: 2px; background: #FF5A5A; pointer-events: none"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hộp lệnh -->
+<sc-if value="{{showCmd}}" hint-placeholder-val="{{ false }}">
+  <div style="position: fixed; inset: 0; background: rgba(5,6,8,.72); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10">
+    <div role="dialog" aria-label="{{cmdTitle}}" style="width: 100%; max-width: 760px; background: #1A1D25; border: 1px solid #2E3340; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <div style="font-weight: 800; font-size: 18px">{{cmdTitle}}</div>
+      <div style="font-size: 13px; color: #9AA1AE">Dán vào Claude. Claude dùng đúng skill, tạo tư liệu ở hàng chờ, dựng lại và gửi bản xem trước. Chưa đăng khi anh chưa duyệt.</div>
+      <textarea class="field" readonly="readonly" rows="15" value="{{command}}" style="font-family: ui-monospace, monospace; font-size: 12.5px; line-height: 1.55; resize: vertical"></textarea>
+      <div style="display: flex; gap: 10px; justify-content: flex-end">
+        <button class="btn" onClick="{{closeCmd}}" style="background: #2A2F3A; color: #F1F3F7">Đóng</button>
+        <button class="btn" onClick="{{copyCmd}}" style="background: #C6F432; color: #151A05">{{copyLabel}}</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1270}}'>
+const TOTAL = 64.1;
+const SC = [
+  { id: 'hook', name: 'Mở màn', a: 'CÙNG TIỀN XÂY NHÀ', b: 'SAO NHÀ NỨT?', bg: '#1F3B5C', actor: 'Căn nhà nứt dần, 3 nghi phạm ló ra', s: 0, e: 7.4, stamp: null,
+    L: [[0.1, 'Cùng tiền, sao nhà người ta BỀN, nhà mình NỨT?'], [3.6, 'Thủ phạm trốn trong ĐỐNG VẬT LIỆU!'], [5.5, 'Thám tử NÓN VÀNG vào cuộc!']] },
+  { id: 'thep', name: 'Thép', a: 'NGHI PHẠM SỐ 1', b: 'THÉP', bg: '#1F6F6E', actor: 'Cuộn thép + cây thép có chữ HÃNG · CB4 · d12', s: 7.4, e: 21.0, stamp: [17.9, 'ĐÁNG NGHI'],
+    L: [[7.6, 'Nghi phạm số 1: THÉP'], [8.9, 'Thép chuẩn có CHỮ DẬP NỔI trên thân cây'], [11.7, 'Logo hãng, mác thép (CB400), đường kính (d12)'], [17.9, 'Không chữ, không hãng? ĐÁNG NGHI!']] },
+  { id: 'ximang', name: 'Xi măng', a: 'NGHI PHẠM SỐ 2', b: 'XI MĂNG', bg: '#A8642A', actor: 'Bao xi măng + thẻ ngày SX + lịch 60 ngày', s: 21.0, e: 31.8, stamp: [29.2, 'TẠM GIỮ'],
+    L: [[21.2, 'Nghi phạm số 2: XI MĂNG'], [22.8, 'Lật bao, coi NGÀY SẢN XUẤT'], [25.0, 'TCVN: xi măng hỗn hợp bảo hành 60 ngày'], [29.2, 'Vón cục? TẠM GIỮ!']] },
+  { id: 'cat', name: 'Cát', a: 'NGHI PHẠM SỐ 3', b: 'CÁT', bg: '#A85A1C', actor: 'Đống cát + bàn tay bóp cát + thẻ ≤ 3%', s: 31.8, e: 43.4, stamp: [42.2, 'BẮT!'],
+    L: [[32.1, 'Nghi phạm số 3: CÁT XÂY DỰNG'], [33.9, 'Bốc một nắm, bóp chặt rồi xòe tay'], [35.9, 'Bùn bám đầy tay là CÁT BẨN'], [37.6, 'Bê tông B30 trở xuống: bùn, bụi, sét tối đa 3%'], [42.2, 'BẮT QUẢ TANG!']] },
+  { id: 'meo', name: '3 việc', a: 'TRƯỚC KHI XUỐNG TIỀN', b: 'NHỚ 3 VIỆC', bg: '#2E7D5B', actor: 'Bảng 3 việc, tích xanh từng dòng', s: 43.4, e: 58.5, stamp: null,
+    L: [[43.6, 'Trước khi xuống tiền, nhớ 3 việc'], [46.6, '1. Đòi giấy chứng nhận HỢP QUY, phiếu xuất xưởng'], [50.8, '2. Xem TẬN MẮT hàng giao, đừng chỉ nghe báo giá'], [54.1, '3. Hàng nghi ngờ: đem THÍ NGHIỆM trước khi đổ']] },
+  { id: 'cta', name: 'Kết', a: '', b: 'KHAI BÁO ĐI!', bg: '#C8302F', actor: 'Bong bóng thoại: Thép · Xi măng · Cát', s: 58.5, e: 64.1, stamp: null,
+    L: [[58.7, 'Nhà bạn từng bị vật liệu nào LỪA chưa?'], [61.4, 'Khai báo ở phần bình luận nha!']] }
+];
+const FX = [
+  ['title', 'Tiêu đề nảy', 'Chữ bật vào đầu cảnh'],
+  ['stamp', 'Con dấu đóng', 'Đóng dấu đúng câu kết luận, kèm tiếng nện'],
+  ['shake', 'Rung khung', 'Khung rung lúc đóng dấu, như Tập 1'],
+  ['tape', 'Băng hiện trường', 'Dải vàng quét qua khi chuyển cảnh'],
+  ['host', 'Kỹ sư nón vàng', 'Thám tử ở đáy khung, mấp máy theo lời']
+];
+const MODES = { video: 'Video', image: 'Ảnh', voice: 'Giọng', music: 'Nhạc' };
+const STYLES = { toon: 'Hoạt hình viền đậm', host: 'Người dẫn nhân bản', real: 'Cảnh quay thật', canva: 'Thiết kế Canva' };
+const RECIPES = [
+  { id: 'pha-an', name: 'Phá án vật liệu', skill: 'video-vat-lieu-xay-dung', desc: 'Nghi phạm, số liệu có nguồn, ≥ 60 giây', min: 60 },
+  { id: 'nhan-ban', name: 'Nhân bản Coach Sơn', skill: 'nhan-ban-son', desc: 'Mặt và giọng nhân bản, 45–60 giây', min: 0 },
+  { id: 'meo', name: 'Mẹo pickleball', skill: 'pickpro-studio-video', desc: 'Hook 2 giây, 25–40 giây', min: 0 },
+  { id: 'caption', name: 'Phụ đề karaoke', skill: 'video-caption', desc: 'Whisper tiếng Việt, xuất .srt', min: 0 },
+  { id: 'capcut', name: 'Canva + CapCut', skill: 'video-capcut-canva', desc: 'Thiết kế Canva, hoàn thiện CapCut', min: 0 }
+];
+const pct = (x) => (x / TOTAL * 100).toFixed(3) + '%';
+const fmt = (s) => { const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); };
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const fx = {}; SC.forEach((s) => { fx[s.id] = { title: true, stamp: !!s.stamp, shake: !!s.stamp && s.id !== 'cat', tape: s.id !== 'hook', host: true }; });
+    this.state = { t: 3.0, playing: false, sel: 0, rtab: 'props', guides: false, scenes: SC.map((s) => ({ ...s, L: s.L.map((l) => l.slice()) })), fx,
+      mode: 'video', prompt: 'Cuộn thép hoạt hình viền đậm, mặt ngơ ngác, nền xanh ngọc, khung dọc', style: 'toon', len: 5,
+      queue: [], recipe: 0, name: 'Tập 4 · Phá án chọn vật liệu', showCmd: false, cmdKind: 'claude', copied: false, edited: {} };
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  seek(t) { t = Math.max(0, Math.min(TOTAL, t)); const i = this.state.scenes.findIndex((s) => t >= s.s && t < s.e); this.setState({ t, sel: i < 0 ? this.state.sel : i }); }
+  play() {
+    if (this.state.playing) { clearInterval(this.timer); this.setState({ playing: false }); return; }
+    if (this.state.t >= TOTAL - 0.1) this.seek(0);
+    this.setState({ playing: true });
+    this.timer = setInterval(() => {
+      const t = Math.round((this.state.t + 0.1) * 10) / 10;
+      if (t >= TOTAL) { clearInterval(this.timer); this.setState({ playing: false, t: TOTAL }); } else this.seek(t);
+    }, 100);
+  }
+  updScene(patch) { const sc = this.state.scenes.slice(); sc[this.state.sel] = { ...sc[this.state.sel], ...patch }; this.setState({ scenes: sc, edited: { ...this.state.edited, [sc[this.state.sel].id]: true } }); }
+  buildCmd() {
+    const st = this.state, rc = RECIPES[st.recipe];
+    if (st.cmdKind === 'capcut') return `Dùng skill video-capcut-canva. Làm gói dự án CapCut cho "${st.name}":\n- Video nền 1080x1920 không chữ, voice.wav, mus.wav, fx.wav tách riêng\n- File phụ đề .srt (skill video-caption, tiếng Việt)\n- Bìa Canva theo tiêu đề cảnh mở: "${st.scenes[0].a} / ${st.scenes[0].b}"\nGửi danh sách file và các bước kéo thả trong CapCut.`;
+    const lines = [];
+    st.scenes.forEach((s, i) => {
+      const f = st.fx[s.id], on = FX.filter(([k]) => f[k]).map(([, n]) => n).join(', ') || 'không';
+      lines.push(`Cảnh ${i + 1} (${s.id}, ${fmt(s.s)}–${fmt(s.e)}): tiêu đề "${s.a ? s.a + ' / ' : ''}${s.b}"; hiệu ứng: ${on}${st.edited[s.id] ? '; CÓ SỬA PHỤ ĐỀ:' : ''}`);
+      if (st.edited[s.id]) s.L.forEach((l) => lines.push(`   - ${l[1]}`));
+    });
+    const q = st.queue.map((a) => `- ${MODES[a.mode]} ${a.len}s, ${STYLES[a.style]}, đặt vào cảnh ${a.scene}: "${a.prompt}"`).join('\n');
+    return `Dùng skill ${rc.skill}. Dự án "${st.name}" (thư mục ep4 trong xưởng).\n` +
+      `Giữ khung 1080x1920, 30 fps, giọng nam AI, ${rc.min ? 'tổng ≥ ' + rc.min + ' giây' : 'thời lượng theo skill'}.\n\n` + lines.join('\n') +
+      (q ? `\n\nTạo tư liệu bằng Higgsfield/Canva rồi chèn vào cảnh tương ứng:\n${q}` : '') +
+      `\n\nSố liệu phải có nguồn và ngày. Dựng lại, chạy kiem.py, gửi bản xem trước. Chưa đăng.`;
+  }
+  renderVals() {
+    const st = this.state, sc = st.scenes, sel = sc[st.sel], t = st.t;
+    const ci = sc.findIndex((s) => t >= s.s && t < s.e), cur = sc[ci < 0 ? sc.length - 1 : ci], f = st.fx[cur.id];
+    let cap = ''; cur.L.forEach((l) => { if (t >= l[0] - 0.05) cap = l[1]; });
+    const sinceStamp = cur.stamp ? t - cur.stamp[0] : -1, stampOn = f.stamp && cur.stamp && sinceStamp >= 0;
+    const shake = f.shake && sinceStamp > 0 && sinceStamp < 0.5 ? (Math.sin(sinceStamp * 70) * 6 * Math.exp(-sinceStamp * 6)).toFixed(1) + 'px' : '0px';
+    const ts = t - cur.s, titleScale = f.title ? Math.min(1, 0.4 + ts * 2.5).toFixed(2) : '1';
+    const near = sc.slice(1).some((s) => Math.abs(t - s.s) < 0.25), tapeOn = near && st.fx[(sc[sc.findIndex((s) => Math.abs(t - s.s) < 0.25)] || cur).id].tape;
+    const pill = (on) => 'pill' + (on ? ' on' : '');
+    const ticks = []; for (let s = 0; s <= 60; s += 5) ticks.push({ left: pct(s), label: s + 's' });
+    const pickScene = (i) => () => { clearInterval(this.timer); this.setState({ playing: false, sel: i, t: sc[i].s + 0.3 }); };
+    const layers = [
+      { name: 'Cảnh dựng', color: '#4A62AD', clips: sc.map((s, i) => ({ left: pct(s.s), width: pct(s.e - s.s), color: s.bg, label: (i + 1) + '. ' + s.name, op: 1, ring: i === st.sel ? '#C6F432' : '#0C0D11', pick: pickScene(i) })), keys: [] },
+      { name: 'Tiêu đề', color: '#FFE14A', clips: sc.map((s, i) => ({ left: pct(s.s), width: pct(Math.min(2.2, s.e - s.s)), color: '#6B5A12', label: s.b, op: st.fx[s.id].title ? 1 : 0.3, ring: '#0C0D11', pick: pickScene(i) })), keys: [] },
+      { name: 'Phụ đề', color: '#F1F3F7', clips: [].concat(...sc.map((s, i) => s.L.map((l, j) => ({ left: pct(l[0]), width: pct(((s.L[j + 1] || [s.e])[0]) - l[0] - 0.1), color: '#3A3F4C', label: l[1], op: 1, ring: '#0C0D11', pick: pickScene(i) })))), keys: [] },
+      { name: 'Con dấu · rung', color: '#FF5A5A', clips: [], keys: sc.filter((s) => s.stamp).map((s) => ({ left: pct(s.stamp[0]), color: st.fx[s.id].stamp ? '#FF5A5A' : '#5A3030', label: s.stamp[1] })) },
+      { name: 'Băng hiện trường', color: '#F7C21B', clips: [], keys: sc.slice(1).map((s) => ({ left: pct(s.s), color: st.fx[s.id].tape ? '#F7C21B' : '#5A4A20', label: 'Chuyển cảnh' })) },
+      { name: 'Lời đọc AI', color: '#2BD9C5', clips: [{ left: '0%', width: '100%', color: '#165A54', label: 'voice.wav · giọng nam AI (Supertonic 3, giọng 8)', op: 1, ring: '#0C0D11', pick: () => this.seek(0) }], keys: [].concat(...sc.map((s) => s.L.map((l) => ({ left: pct(l[0]), color: '#7FF0E3', label: 'câu' })))) },
+      { name: 'Nhạc + tiếng động', color: '#B78CFF', clips: [{ left: '0%', width: '100%', color: '#3A2A5C', label: 'mus.wav · fx.wav · tự hạ nhạc khi có lời, −14 LUFS', op: 1, ring: '#0C0D11', pick: () => this.seek(0) }], keys: [] }
+    ].concat(st.queue.length ? [{ name: 'Hàng chờ AI', color: '#C6F432', clips: st.queue.map((a) => ({ left: pct(sc[a.scene - 1].s), width: pct(Math.min(a.len, sc[a.scene - 1].e - sc[a.scene - 1].s)), color: '#4A5A12', label: MODES[a.mode] + ': ' + a.prompt, op: 1, ring: '#C6F432', pick: pickScene(a.scene - 1) })), keys: [] }] : []);
+    const baseAssets = [
+      { name: 'Tap4_chon_vat_lieu.mp4', meta: '64,1 giây · 1080×1920', color: '#4A62AD', status: 'Đã dựng', stColor: '#7FF0E3' },
+      { name: 'voice.wav', meta: '21 câu · giọng nam AI', color: '#165A54', status: 'Đạt', stColor: '#7FF0E3' },
+      { name: 'mus.wav + fx.wav', meta: 'Nhạc tự tạo, tiếng nện, chuông', color: '#3A2A5C', status: 'Đạt', stColor: '#7FF0E3' }
+    ];
+    return {
+      projectName: st.name, setName: (e) => this.setState({ name: e.target.value }),
+      recipeName: 'Skill: ' + RECIPES[st.recipe].skill,
+      totalLabel: fmt(TOTAL), tooShort: RECIPES[st.recipe].min > TOTAL,
+      modes: Object.keys(MODES).map((k) => ({ label: MODES[k], cls: pill(st.mode === k), pick: () => this.setState({ mode: k }) })),
+      prompt: st.prompt, setPrompt: (e) => this.setState({ prompt: e.target.value }),
+      styles: Object.keys(STYLES).map((k) => ({ label: STYLES[k], cls: pill(st.style === k), pick: () => this.setState({ style: k }) })),
+      lens: [3, 5, 10].map((n) => ({ label: n + 's', cls: pill(st.len === n), pick: () => this.setState({ len: n }) })),
+      queueGen: () => { if (!st.prompt.trim()) return; this.setState({ queue: st.queue.concat({ mode: st.mode, style: st.style, len: st.len, prompt: st.prompt.trim(), scene: st.sel + 1 }) }); },
+      assets: st.queue.map((a) => ({ name: MODES[a.mode] + ' · ' + a.prompt, meta: STYLES[a.style] + ' · ' + a.len + 's · cảnh ' + a.scene, color: '#4A5A12', status: 'Chờ tạo', stColor: '#C6F432' })).concat(baseAssets),
+      recipes: RECIPES.map((r, i) => ({ ...r, cls: pill(i === st.recipe), pick: () => this.setState({ recipe: i }) })),
+      recipeDesc: RECIPES[st.recipe].skill + ' · ' + RECIPES[st.recipe].desc,
+      cur: { ...cur }, capText: cap, showTitle: true, titleScale, stampOn, stampText: cur.stamp ? cur.stamp[1] : '', shakeX: shake, tapeOn, hostOn: f.host,
+      guidesOn: st.guides, guideCls: pill(st.guides), toggleGuides: () => this.setState({ guides: !st.guides }),
+      playing: st.playing, paused: !st.playing, playLabel: st.playing ? 'Tạm dừng' : 'Phát',
+      togglePlay: () => this.play(), stepBack: () => this.seek(t - 1), stepFwd: () => this.seek(t + 1),
+      timeLabel: fmt(t) + ' / ' + fmt(TOTAL),
+      rtabs: [['props', 'Thuộc tính'], ['fx', 'Hiệu ứng']].map(([k, l]) => ({ label: l, active: st.rtab === k ? 'true' : 'false', cls: pill(st.rtab === k), pick: () => this.setState({ rtab: k }) })),
+      isProps: st.rtab === 'props', isFx: st.rtab === 'fx',
+      selNo: st.sel + 1, sel,
+      setA: (e) => this.updScene({ a: e.target.value }), setB: (e) => this.updScene({ b: e.target.value }),
+      selLines: sel.L.map((l, j) => ({ at: fmt(l[0]), cap: l[1], set: (e) => { const L = sel.L.map((x) => x.slice()); L[j][1] = e.target.value; this.updScene({ L }); } })),
+      fxList: FX.map(([k, n, d]) => { const on = st.fx[sel.id][k]; return { name: n, desc: d, active: on ? 'true' : 'false', ring: on ? '#C6F432' : '#2E3340', box: on ? '#C6F432' : 'transparent',
+        toggle: () => this.setState({ fx: { ...st.fx, [sel.id]: { ...st.fx[sel.id], [k]: !on } } }) }; }),
+      layerCount: layers.length, layers, ticks, playheadPct: pct(t),
+      seekRuler: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.seek(((e.clientX - r.left) / r.width) * TOTAL); },
+      showCmd: st.showCmd, cmdTitle: st.cmdKind === 'capcut' ? 'Lệnh làm gói CapCut' : 'Lệnh dựng lại cho Claude', command: this.buildCmd(),
+      copyLabel: st.copied ? 'Đã sao chép ✓' : 'Sao chép lệnh',
+      openCmd: () => this.setState({ showCmd: true, cmdKind: 'claude', copied: false }), openCapcut: () => this.setState({ showCmd: true, cmdKind: 'capcut', copied: false }),
+      closeCmd: () => this.setState({ showCmd: false }),
+      copyCmd: () => { const done = () => this.setState({ copied: true }); try { navigator.clipboard.writeText(this.buildCmd()).then(done, done); } catch (e) { done(); } }
+    };
+  }
+}
+</script>
+</body>
+</html>

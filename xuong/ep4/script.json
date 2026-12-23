@@ -1,0 +1,143 @@
+[
+ {
+  "id": "hook",
+  "l": [
+   [
+    "Cùng một số tiền, sao nhà người ta bền, nhà mình lại nứt?",
+    "Cùng tiền, sao nhà người ta BỀN, nhà mình NỨT?",
+    0.2
+   ],
+   [
+    "Thủ phạm trốn ngay trong đống vật liệu!",
+    "Thủ phạm trốn trong ĐỐNG VẬT LIỆU!",
+    0.15
+   ],
+   [
+    "Thám tử nón vàng vào cuộc!",
+    "Thám tử NÓN VÀNG vào cuộc!",
+    0.4
+   ]
+  ]
+ },
+ {
+  "id": "thep",
+  "l": [
+   [
+    "Nghi phạm số một: Thép.",
+    "Nghi phạm số 1: THÉP",
+    0.15
+   ],
+   [
+    "Thép chuẩn, trên thân cây có chữ dập nổi khi cán.",
+    "Thép chuẩn có CHỮ DẬP NỔI trên thân cây",
+    0.15
+   ],
+   [
+    "Gồm logo hãng, mác thép như xê bê bốn trăm, và đường kính như mười hai li.",
+    "Logo hãng, mác thép (CB400), đường kính (d12)",
+    0.2
+   ],
+   [
+    "Cây láng o, không chữ, không hãng? Đáng nghi lắm!",
+    "Không chữ, không hãng? ĐÁNG NGHI!",
+    0.3
+   ]
+  ]
+ },
+ {
+  "id": "ximang",
+  "l": [
+   [
+    "Nghi phạm số hai: Xi măng.",
+    "Nghi phạm số 2: XI MĂNG",
+    0.15
+   ],
+   [
+    "Lật bao, coi ngày sản xuất in trên vỏ.",
+    "Lật bao, coi NGÀY SẢN XUẤT",
+    0.15
+   ],
+   [
+    "Tiêu chuẩn Việt Nam bảo hành xi măng hỗn hợp sáu mươi ngày.",
+    "TCVN: xi măng hỗn hợp bảo hành 60 ngày",
+    0.2
+   ],
+   [
+    "Bóp thấy cứng, vón cục? Tạm giữ!",
+    "Vón cục? TẠM GIỮ!",
+    0.3
+   ]
+  ]
+ },
+ {
+  "id": "cat",
+  "l": [
+   [
+    "Nghi phạm số ba: Cát xây dựng.",
+    "Nghi phạm số 3: CÁT XÂY DỰNG",
+    0.15
+   ],
+   [
+    "Bốc một nắm, bóp chặt rồi xòe tay ra.",
+    "Bốc một nắm, bóp chặt rồi xòe tay",
+    0.15
+   ],
+   [
+    "Bùn đất bám đầy tay, là cát bẩn.",
+    "Bùn bám đầy tay là CÁT BẨN",
+    0.15
+   ],
+   [
+    "Bê tông cấp bê ba mươi trở xuống, bùn bụi sét không quá ba phần trăm.",
+    "Bê tông B30 trở xuống: bùn, bụi, sét tối đa 3%",
+    0.2
+   ],
+   [
+    "Bắt quả tang!",
+    "BẮT QUẢ TANG!",
+    0.35
+   ]
+  ]
+ },
+ {
+  "id": "meo",
+  "l": [
+   [
+    "Trước khi xuống tiền, các bạn nhớ ba việc.",
+    "Trước khi xuống tiền, nhớ 3 việc",
+    0.15
+   ],
+   [
+    "Một: đòi giấy chứng nhận hợp quy và phiếu xuất xưởng.",
+    "1. Đòi giấy chứng nhận HỢP QUY, phiếu xuất xưởng",
+    0.15
+   ],
+   [
+    "Hai: xem tận mắt hàng giao, đừng chỉ nghe báo giá.",
+    "2. Xem TẬN MẮT hàng giao, đừng chỉ nghe báo giá",
+    0.15
+   ],
+   [
+    "Ba: hàng nghi ngờ thì đem đi thí nghiệm trước khi đổ bê tông.",
+    "3. Hàng nghi ngờ: đem THÍ NGHIỆM trước khi đổ",
+    0.3
+   ]
+  ]
+ },
+ {
+  "id": "cta",
+  "l": [
+   [
+    "Nhà bạn từng bị vật liệu nào lừa chưa?",
+    "Nhà bạn từng bị vật liệu nào LỪA chưa?",
+    0.15
+   ],
+   [
+    "Khai báo ở phần bình luận nha!",
+    "Khai báo ở phần bình luận nha!",
+    0.2
+   ]
+  ],
+  "tail": 1.2
+ }
+]

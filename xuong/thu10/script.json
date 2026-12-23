@@ -1,0 +1,8 @@
+[
+ {"id":"hook","l":[["Xây nhà, chọn vật liệu sao cho khỏi hối hận?","Chọn vật liệu sao cho KHỎI HỐI HẬN?",0.2]]},
+ {"id":"ba","l":[
+   ["Một, coi ngày sản xuất.","1. Coi NGÀY SẢN XUẤT",0.12],
+   ["Hai, có dấu hợp quy.","2. Có dấu HỢP QUY",0.12],
+   ["Ba, mua vừa đủ xài, không trữ lâu.","3. Mua VỪA ĐỦ, không trữ lâu",0.2]]},
+ {"id":"cta","tail":1.0,"l":[["Bạn đang chọn vật liệu gì? Bình luận nha!","Bạn đang chọn vật liệu gì? BÌNH LUẬN nha!",0.1]]}
+]

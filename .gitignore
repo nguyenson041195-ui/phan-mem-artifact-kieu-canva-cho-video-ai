@@ -1,0 +1,18 @@
+# Gói cài và mô hình tải về (setup.sh tạo lại)
+xuong/ve
+xuong/sherpa-onnx-*
+__pycache__/
+# File trung gian khi dựng
+*.wav
+xuong/*/a.mp4
+xuong/*/b.mp4
+xuong/*/vid.mp4
+xuong/*/*.tmp.mp4
+xuong/*/f*.png
+xuong/*/sheet.png
+xuong/*/l.txt
+xuong/*/Tap*.mp4
+xuong/*/Thu*.mp4
+# Bí mật
+.env
+.env.*
